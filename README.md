@@ -1,54 +1,54 @@
 # Twin-Browser
 
-Twin-Browser is a desktop web browser built with Python, PyQt6, and Qt WebEngine. You can open two pages side by side, for example to watch a tutorial while reading the code.
+Twin-Browser is a Windows desktop browser built with Python, PyQt6, and Qt WebEngine.
 
-## Features
+| Version | What you can use | How to start |
+| --- | --- | --- |
+| **Orbit 4.0.0** | Split screen, bookmarks, downloads, and a compact sidebar | Run the Windows x64 installer or start `main.py` on the development branch |
+| **NEXUS 5.0 preview** | Four separate workspaces with a new Qt Quick interface | Start `nexus_preview.py` on the development branch |
 
-- Browse in tabs and save bookmarks.
-- Add shortcuts to your favorite sites on the home page.
-- Block ads and trackers from known domains.
-- Find and open AI websites from the AI Hub.
-- Manage downloads, change the theme, and set your own keyboard shortcuts.
-- View cookies and network requests with the built-in developer tools.
+The Windows setup file is **`TwinBrowser_Orbit_v4.0.0_Setup_x64.exe`**. It installs Orbit and includes Python. The installer is not included in a Git clone. NEXUS 5.0 does not have an installer yet.
 
-## Run on Windows
+## NEXUS preview
 
-Install Git and Python 3.11 or later. Open PowerShell in the folder where you want to keep the project.
+![NEXUS Gaming workspace with a search bar, site shortcuts, and live CPU and RAM usage](docs/nexus-gaming.png)
 
-1. Download the project and open its folder.
+Use the sidebar or a keyboard shortcut to switch workspaces.
 
-   ```powershell
-   git clone https://github.com/Nimesh-Alwis/Twin-Browser.git
-   cd Twin-Browser
-   ```
+| Shortcut | Workspace | What it offers |
+| --- | --- | --- |
+| `Ctrl+1` | Gaming | Game and streaming shortcuts, plus live CPU and RAM usage for your computer |
+| `Ctrl+2` | Security | A separate session with links to security resources |
+| `Ctrl+3` | Developer | Quick links to GitHub, Qt, MDN, and Python documentation |
+| `Ctrl+4` | Focus | A minimal page with a 25-minute timer |
 
-2. Create a virtual environment and install the packages.
+Press `Ctrl+Shift+P` to search for commands. Use `Ctrl+T` to open a tab, `Ctrl+W` to close it, and `Ctrl+L` to select the address bar.
 
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install PyQt6 PyQt6-WebEngine requests yt-dlp
-   ```
+**Preview data is temporary.** Each workspace has its own tabs, cookies, and bookmarks. They clear when you close the preview. All four workspaces deny website permission requests, so features such as camera and microphone access are unavailable.
 
-3. Start the browser.
+## Run from source on Windows
 
-   ```powershell
-   .\.venv\Scripts\python.exe main.py
-   ```
+Both versions are available on [dev/nexus-v5](https://github.com/Nimesh-Alwis/Twin-Browser/tree/dev/nexus-v5). Install Git and Python 3.11 or later. Open PowerShell and run these commands once.
 
-Next time, open PowerShell in the Twin-Browser folder and run only the last command.
+```powershell
+git clone --branch dev/nexus-v5 https://github.com/Nimesh-Alwis/Twin-Browser.git
+cd Twin-Browser
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install "PyQt6>=6.9" "PyQt6-WebEngine>=6.9" psutil requests yt-dlp
+```
 
-## Default shortcuts
+If you already have the development branch and the packages installed, open PowerShell in the project folder and choose one command below.
 
-| Action | Shortcut |
-| --- | --- |
-| Open a new tab | `Ctrl+T` |
-| Close the current tab | `Ctrl+W` |
-| Bookmark the current page | `Ctrl+D` |
-| Open split screen | `Ctrl+Alt+S` |
-| Open the AI Hub | `Ctrl+Shift+A` |
-| View downloads | `Ctrl+J` |
-| Change keyboard shortcuts | `Ctrl+K` |
+### Start the NEXUS preview
 
-## Your data
+```powershell
+.\.venv\Scripts\python.exe nexus_preview.py
+```
 
-Twin-Browser saves bookmarks, browsing history, settings, and downloads in the project folder. Check your changes with `git status` before you commit so you do not share personal data by mistake.
+### Start Orbit
+
+```powershell
+.\.venv\Scripts\python.exe main.py
+```
+
+In Orbit, press `Ctrl+Alt+S` for split screen, `Ctrl+Shift+A` for the AI Hub, or `Ctrl+K` to change shortcuts. Orbit saves personal data in the app folder. Check `git status` before you commit changes so you do not share bookmarks, history, or downloads.
