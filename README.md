@@ -2,7 +2,20 @@
 
 Twin-Browser is a desktop web browser built with Python, PyQt6, and Qt WebEngine. You can open two pages side by side, for example to watch a tutorial while reading the code.
 
-## Features
+## NEXUS 5.0 design preview
+
+Run the preview separately from Orbit. After creating the virtual environment below, use PowerShell in the project folder.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install "PyQt6>=6.9" "PyQt6-WebEngine>=6.9" psutil
+.\.venv\Scripts\python.exe nexus_preview.py
+```
+
+Use `Ctrl+1` through `Ctrl+4` to switch between Gaming, Security, Developer, and Focus. Press `Ctrl+Shift+P` for commands. The CPU and RAM display shows usage across the whole computer.
+
+The preview keeps tabs, web data, and bookmarks in separate temporary workspaces. They clear when you exit. The preview denies site permission requests. Use `main.py` to open Orbit with its usual features.
+
+## Orbit features
 
 - Browse in tabs and save bookmarks.
 - Add shortcuts to your favorite sites on the home page.
