@@ -1,3 +1,4 @@
+from orbit_icons import action_button
 import os
 import json
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QTableWidget, QTableWidgetItem, 
@@ -29,47 +30,6 @@ class ShortcutManagerWidget(QWidget):
         self.setWindowTitle("TwinBrowser: Custom Shortcuts Manager")
         self.resize(580, 450)
 
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #140b24;
-                color: #f3e8ff;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QTableWidget {
-                background-color: #201138;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 10px;
-                gridline-color: rgba(192, 132, 252, 0.15);
-            }
-            QTableWidget::item {
-                padding: 6px;
-            }
-            QLineEdit {
-                background-color: #261642;
-                border: 1px solid #c084fc;
-                border-radius: 6px;
-                padding: 4px 8px;
-                color: #ffffff;
-            }
-            QPushButton {
-                background-color: #23143c;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 8px;
-                padding: 8px 16px;
-                color: #e9d5ff;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #3b1d66;
-                border: 1px solid #c084fc;
-                color: #ffffff;
-            }
-            QLabel {
-                color: #c084fc;
-                font-weight: 600;
-            }
-        """)
-
         self.shortcuts = self.load_shortcuts()
 
         self.table = QTableWidget()
@@ -78,8 +38,8 @@ class ShortcutManagerWidget(QWidget):
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
 
-        self.save_btn = QPushButton("💾 Save & Apply Shortcuts")
-        self.reset_btn = QPushButton("↺ Reset to Defaults")
+        self.save_btn = action_button("Save & Apply Shortcuts", "save")
+        self.reset_btn = action_button("Reset to Defaults", "reload")
 
         self.save_btn.clicked.connect(self.save_shortcuts)
         self.reset_btn.clicked.connect(self.reset_defaults)
@@ -91,7 +51,7 @@ class ShortcutManagerWidget(QWidget):
         layout = QVBoxLayout()
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(10)
-        layout.addWidget(QLabel("⌨️ Customize Keyboard Shortcuts:"))
+        layout.addWidget(QLabel("Customize Keyboard Shortcuts:"))
         layout.addWidget(self.table)
         layout.addLayout(btn_layout)
 

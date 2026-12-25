@@ -1,11 +1,13 @@
-import sys
 import os
+import sys
+from urllib.parse import quote_plus
 from PyQt6.QtWidgets import (QApplication, QMainWindow, QVBoxLayout, QHBoxLayout, QWidget, 
-                             QMessageBox, QProgressBar, QLabel, QTabWidget, QPushButton)
-from PyQt6.QtGui import QIcon, QShortcut, QKeySequence
-from path_utils import get_data_path, get_resource_path
+                             QMessageBox, QProgressBar, QLabel)
+from PyQt6.QtGui import QShortcut, QKeySequence
+from path_utils import get_data_path
 from browser_engine import TwinEngine
-from ui_components import NavigationBar, ToolsSidebar
+from ui_components import NavigationBar, ToolsSidebar, BrowserTabs, icon_button
+from orbit_icons import icon
 from security_manager import SecurityManager
 from site_scanner import SiteScanner
 from snake_game import SnakeGame
@@ -32,10 +34,12 @@ from vuln_fuzzer import VulnFuzzerWidget
 class TwinBrowser(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("TwinBrowser")
-        icon_path = get_resource_path("twin.ico")
-        if os.path.exists(icon_path):
-            self.setWindowIcon(QIcon(icon_path))
+        self.setWindowTitle("Twin Browser")
+        self.theme_config = ThemeManager.load_config()
+        app = QApplication.instance()
+        app.setStyle("Fusion")
+        app.setWindowIcon(icon("twin", self.theme_config["accent"]))
+        app.setStyleSheet(ThemeManager.generate_qss(self.theme_config))
 
         # Core Security & Managers
         self.security = SecurityManager()
@@ -50,18 +54,19 @@ class TwinBrowser(QMainWindow):
         # Left Collapsible Sidebar
         self.sidebar = ToolsSidebar()
 
-        # Multi-Tab Widget
-        self.tab_widget = QTabWidget()
-        self.tab_widget.setTabsClosable(True)
-        self.tab_widget.setMovable(True)
+        self.sidebar.set_accent(self.theme_config["accent"])
+        self.tab_widget = BrowserTabs()
         self.tab_widget.tabCloseRequested.connect(self.close_tab)
-
-        # Add New Tab Button (+)
-        self.add_tab_btn = QPushButton("➕")
-        self.add_tab_btn.setToolTip("Open New Tab")
-        self.add_tab_btn.setStyleSheet("padding: 4px 10px; border-radius: 6px; font-weight: bold;")
+        self.add_tab_btn = icon_button("plus", "New tab")
         self.add_tab_btn.clicked.connect(lambda: self.add_new_tab())
-        self.tab_widget.setCornerWidget(self.add_tab_btn)
+        strip = QWidget()
+        strip.setObjectName("strip")
+        tabs = QHBoxLayout(strip)
+        tabs.setContentsMargins(8, 0, 8, 0)
+        tabs.setSpacing(4)
+        tabs.addWidget(self.tab_widget)
+        tabs.addWidget(self.add_tab_btn)
+        tabs.addStretch()
 
         # Create initial tab
         self.add_new_tab()
@@ -75,6 +80,13 @@ class TwinBrowser(QMainWindow):
         # Connect Sidebar Toggle Button
         self.nav_bar.sidebar_toggle_btn.clicked.connect(self.sidebar.toggle_sidebar)
         self.nav_bar.home_btn.clicked.connect(self.go_home)
+
+        self.nav_bar.split_btn.clicked.connect(self.open_split_screen)
+        self.nav_bar.bookmark_action.triggered.connect(self.add_bookmark)
+        self.sidebar.home_btn.clicked.connect(self.go_home)
+        self.nav_bar.address_bar.returnPressed.connect(self.secure_navigate)
+        self.focus_address = QShortcut(QKeySequence("Ctrl+L"), self)
+        self.focus_address.activated.connect(self.select_address)
 
         # Connect Sidebar Tools Action Buttons
         self.sidebar.proxy_btn.clicked.connect(self.toggle_proxy)
@@ -106,41 +118,29 @@ class TwinBrowser(QMainWindow):
         self.p_bar.setVisible(False)
         self.speed_label.setVisible(False)
         
-        # Load and Apply Saved Theme
-        self.theme_config = ThemeManager.load_config()
-        self.setStyleSheet(ThemeManager.generate_qss(self.theme_config))
-
-        try:
-            self.nav_bar.address_bar.returnPressed.disconnect()
-        except Exception:
-            pass
-            
-        self.nav_bar.address_bar.returnPressed.connect(self.secure_navigate)
-
-        # Register Dynamic Keyboard Shortcuts
         self.setup_keyboard_shortcuts()
 
-        # Middle Split Area (Left Sidebar + Right Tab Widget)
-        middle_layout = QHBoxLayout()
-        middle_layout.setContentsMargins(0, 0, 0, 0)
-        middle_layout.setSpacing(0)
-        middle_layout.addWidget(self.sidebar)
-        middle_layout.addWidget(self.tab_widget, stretch=1)
-
-        layout = QVBoxLayout()
+        content = QVBoxLayout()
+        content.setContentsMargins(0, 0, 0, 0)
+        content.setSpacing(0)
+        content.addWidget(strip)
+        content.addWidget(self.nav_bar)
+        content.addWidget(self.tab_widget.pages, 1)
+        content.addWidget(self.speed_label)
+        content.addWidget(self.p_bar)
+        container = QWidget()
+        layout = QHBoxLayout(container)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        layout.addWidget(self.nav_bar)
-        layout.addLayout(middle_layout, stretch=1)
-        layout.addWidget(self.speed_label)
-        layout.addWidget(self.p_bar)
-
-        container = QWidget()
-        container.setLayout(layout)
+        layout.addWidget(self.sidebar)
+        layout.addLayout(content, 1)
         self.setCentralWidget(container)
-
-        self.setWindowTitle("Twin-Browser Futuristic Edition v3.5")
+        self.current_engine().setFocus()
         self.resize(1180, 800)
+
+    def select_address(self):
+        self.nav_bar.address_bar.setFocus()
+        self.nav_bar.address_bar.selectAll()
 
     def setup_keyboard_shortcuts(self):
         # Clear existing shortcuts
@@ -187,9 +187,11 @@ class TwinBrowser(QMainWindow):
     def add_tab_from_engine(self, engine, url=None, is_private=False):
         engine.traffic_signal.connect(self.log_traffic)
         
-        tab_title = "🕵️ Incognito" if is_private else "New Tab"
+        tab_title = "Private tab" if is_private else "New tab"
         index = self.tab_widget.addTab(engine, tab_title)
+        self.tab_widget.setTabIcon(index, icon("private" if is_private else "orbit", self.theme_config["accent"]))
         self.tab_widget.setCurrentIndex(index)
+        engine.setFocus()
 
         # Update tab title dynamically when page title changes
         engine.titleChanged.connect(lambda title, e=engine, p=is_private: self.update_tab_title(e, title, p))
@@ -202,13 +204,20 @@ class TwinBrowser(QMainWindow):
     def update_tab_title(self, engine, title, is_private=False):
         idx = self.tab_widget.indexOf(engine)
         if idx != -1:
-            prefix = "🕵️ " if is_private else ""
-            clean_title = title if title and title != "about:blank" else "New Tab"
+            prefix = "Private · " if is_private else ""
+            clean_title = title or "New tab"
+            if title in ("about:blank", "Twin-Browser Startpage", "homepage.html"):
+                clean_title = "New tab"
+            self.tab_widget.setTabToolTip(idx, prefix + clean_title)
             if len(clean_title) > 22:
                 clean_title = clean_title[:20] + "..."
             self.tab_widget.setTabText(idx, f"{prefix}{clean_title}")
 
     def close_tab(self, index):
+        if index < 0:
+            return
+        if self.tab_widget.count() == 1 and not self.current_engine():
+            self.add_new_tab()
         if self.tab_widget.count() > 1:
             widget = self.tab_widget.widget(index)
             self.tab_widget.removeTab(index)
@@ -228,10 +237,7 @@ class TwinBrowser(QMainWindow):
 
     def toggle_proxy(self):
         is_on = self.proxy_manager.toggle_proxy()
-        text = f"🔌 Proxy: ON ({self.proxy_manager.host}:{self.proxy_manager.port})" if is_on else "🔌 Proxy: OFF (Burp/ZAP)"
-        style = "background-color: #166534; border: 1.5px solid #22c55e; color: #ffffff;" if is_on else "background-color: #2e1065; border: 1px solid #a855f7; color: #f3e8ff;"
-        self.sidebar.proxy_btn.setText(text)
-        self.sidebar.proxy_btn.setStyleSheet(style)
+        self.sidebar.proxy_btn.setText("Proxy · On" if is_on else "Proxy · Off")
         status_msg = f"Application Proxy Enabled -> {self.proxy_manager.host}:{self.proxy_manager.port}" if is_on else "Application Proxy Disabled."
         QMessageBox.information(self, "Proxy Switcher", status_msg)
 
@@ -273,14 +279,15 @@ class TwinBrowser(QMainWindow):
     def toggle_adblocker(self):
         new_state = not self.adblock_interceptor.enabled
         self.adblock_interceptor.set_enabled(new_state)
-        text = "🛡️ Ad-Blocker: ON" if new_state else "🛡️ Ad-Blocker: OFF"
+        text = "Ad blocker · On" if new_state else "Ad blocker · Off"
         self.sidebar.adblock_btn.setText(text)
         status_msg = "Ad-Blocker Enabled!" if new_state else "Ad-Blocker Disabled!"
         QMessageBox.information(self, "Ad-Blocker", status_msg)
 
     def open_split_screen(self):
         split_widget = SplitScreenWidget(main_window=self)
-        index = self.tab_widget.addTab(split_widget, "🖥️ Split View")
+        index = self.tab_widget.addTab(split_widget, "Split view")
+        self.tab_widget.setTabIcon(index, icon("split"))
         self.tab_widget.setCurrentIndex(index)
 
     def open_script_injector(self):
@@ -293,13 +300,7 @@ class TwinBrowser(QMainWindow):
 
     def on_tab_changed(self, index):
         engine = self.current_engine()
-        if hasattr(self, 'nav_bar'):
-            if engine:
-                self.nav_bar.set_engine(engine)
-                self.nav_bar.address_bar.setEnabled(True)
-            else:
-                self.nav_bar.address_bar.setText("twin://specialview")
-                self.nav_bar.address_bar.setEnabled(False)
+        self.nav_bar.set_engine(engine)
 
     def start_video_download(self):
         engine = self.current_engine()
@@ -331,6 +332,8 @@ class TwinBrowser(QMainWindow):
         if engine:
             self.nav_bar.address_bar.setText("twin://startpage")
             engine.load_home()
+        else:
+            self.add_new_tab()
 
     def log_traffic(self, method, status, url):
         engine = self.current_engine()
@@ -373,11 +376,15 @@ class TwinBrowser(QMainWindow):
 
     def apply_theme(self, config_data):
         self.theme_config = config_data
-        qss = ThemeManager.generate_qss(config_data)
-        self.setStyleSheet(qss)
-        engine = self.current_engine()
-        if engine:
-            engine.reload()
+        QApplication.instance().setStyleSheet(ThemeManager.generate_qss(config_data))
+        self.sidebar.set_accent(config_data["accent"])
+        for index in range(self.tab_widget.count()):
+            page = self.tab_widget.widget(index)
+            if isinstance(page, TwinEngine):
+                glyph = "private" if page.is_private else "orbit"
+                self.tab_widget.setTabIcon(index, icon(glyph, config_data["accent"]))
+        for engine in self.findChildren(TwinEngine):
+            engine.apply_home_theme()
 
     def run_subdomain_finder(self):
         current_url = self.nav_bar.address_bar.text().strip()
@@ -399,7 +406,10 @@ class TwinBrowser(QMainWindow):
             return
 
         if not (url.startswith('http://') or url.startswith('https://')):
-            url = 'https://' + url
+            if " " in url or ("." not in url and ":" not in url and url != "localhost"):
+                url = "https://www.google.com/search?q=" + quote_plus(url)
+            else:
+                url = "https://" + url
 
         is_safe, reason = self.security.is_url_safe(url)
         

@@ -31,38 +31,6 @@ class ScriptInjectorWidget(QWidget):
         self.setWindowTitle("TwinBrowser: Custom CSS / JS Injector")
         self.resize(550, 420)
 
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #140b24;
-                color: #f3e8ff;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QTextEdit, QComboBox {
-                background-color: #201138;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 10px;
-                padding: 8px;
-                color: #f3e8ff;
-            }
-            QPushButton {
-                background-color: #23143c;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 8px;
-                padding: 6px 14px;
-                color: #e9d5ff;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #3b1d66;
-                border: 1px solid #c084fc;
-                color: #ffffff;
-            }
-            QLabel {
-                color: #c084fc;
-                font-weight: 600;
-            }
-        """)
-
         self.preset_combo = QComboBox()
         self.preset_combo.addItems(list(PRESET_SCRIPTS.keys()) + ["Custom Code..."])
         self.preset_combo.currentTextChanged.connect(self.on_preset_changed)
@@ -70,8 +38,8 @@ class ScriptInjectorWidget(QWidget):
         self.code_edit = QTextEdit()
         self.code_edit.setPlaceholderText("Enter CSS style rules or JavaScript code here...")
 
-        self.inject_css_btn = QPushButton("🎨 Inject CSS Style")
-        self.inject_js_btn = QPushButton("⚡ Execute JavaScript")
+        self.inject_css_btn = QPushButton("Inject CSS Style")
+        self.inject_js_btn = QPushButton("Execute JavaScript")
 
         self.inject_css_btn.clicked.connect(self.inject_css)
         self.inject_js_btn.clicked.connect(self.execute_js)

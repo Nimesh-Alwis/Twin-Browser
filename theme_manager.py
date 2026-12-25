@@ -1,3 +1,4 @@
+from orbit_icons import action_button
 import os
 import json
 import shutil
@@ -10,7 +11,16 @@ from path_utils import get_data_path
 CONFIG_FILE = get_data_path("theme_config.json")
 
 PRESETS = {
-    "Vivaldi Sunset (Default)": {
+    "Orbit": {
+        "bg": "#0b1017",
+        "card": "#111923",
+        "input": "#1c2632",
+        "accent": "#62e6e0",
+        "highlight": "#97f4ee",
+        "text": "#eef4fa",
+        "wallpaper": "orbit"
+    },
+    "Vivaldi Sunset": {
         "bg": "#140b24",
         "card": "#23143c",
         "input": "#261642",
@@ -54,10 +64,10 @@ class ThemeManager:
         if os.path.exists(CONFIG_FILE):
             try:
                 with open(CONFIG_FILE, "r") as f:
-                    return json.load(f)
+                    return {**PRESETS["Orbit"], **json.load(f)}
             except Exception:
                 pass
-        return PRESETS["Vivaldi Sunset (Default)"]
+        return PRESETS["Orbit"].copy()
 
     @staticmethod
     def save_config(config_data):
@@ -69,148 +79,81 @@ class ThemeManager:
 
     @staticmethod
     def generate_qss(config):
-        bg = config.get("bg", "#140b24")
-        card = config.get("card", "#23143c")
-        input_bg = config.get("input", "#261642")
-        accent = config.get("accent", "#a855f7")
-        highlight = config.get("highlight", "#c084fc")
-        text = config.get("text", "#f3e8ff")
-
+        colors = {**PRESETS["Orbit"], **config}
+        bg, card, field, accent, text = (
+            colors[key] for key in ("bg", "card", "input", "accent", "text"))
         return f"""
-QMainWindow {{
-    background-color: {bg};
-}}
-
-QWidget {{
-    background-color: {bg};
-    color: {text};
-    font-family: 'Segoe UI', 'Segoe UI Emoji', sans-serif;
-    font-size: 13px;
-}}
-
-/* Tab Widget & Tab Bar */
-QTabWidget::pane {{
-    border: none;
-    background-color: {bg};
-}}
-
-QTabBar::tab {{
-    background-color: {card};
-    color: {text};
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-bottom: none;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    padding: 7px 16px;
-    min-width: 110px;
-    max-width: 220px;
-    margin-right: 3px;
-    font-weight: 500;
-}}
-
-QTabBar::tab:selected {{
-    background-color: {input_bg};
-    color: #ffffff;
-    font-weight: 600;
-    border: 1px solid {highlight};
-    border-bottom: 2.5px solid {accent};
-}}
-
-QTabBar::tab:hover:!selected {{
-    background-color: {card};
-    color: {text};
-}}
-
-/* Address Bar / Input Fields */
-QLineEdit {{
-    background-color: {input_bg};
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 16px;
-    padding: 7px 16px;
-    color: {text};
-    selection-background-color: {accent};
-    font-size: 13px;
-}}
-
-QLineEdit:focus {{
-    border: 1.5px solid {highlight};
-    background-color: {card};
-}}
-
-/* Navigation & Action Buttons */
-QPushButton {{
-    background-color: {card};
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 10px;
-    padding: 6px 14px;
-    color: {text};
-    font-weight: 600;
-}}
-
-QPushButton:hover {{
-    background-color: {input_bg};
-    border: 1px solid {highlight};
-    color: #ffffff;
-}}
-
-QPushButton:pressed {{
-    background-color: {accent};
-    color: {bg};
-}}
-
-/* ComboBox Styling */
-QComboBox {{
-    background-color: {card};
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 10px;
-    padding: 6px 12px;
-    color: {text};
-    font-weight: 500;
-}}
-
-QComboBox:hover {{
-    border: 1px solid {highlight};
-}}
-
-QComboBox QAbstractItemView {{
-    background-color: {card};
-    border: 1px solid {highlight};
-    selection-background-color: {accent};
-    color: {text};
-    padding: 4px;
-    border-radius: 8px;
-}}
-
-/* Progress Bar */
-QProgressBar {{
-    background-color: {card};
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    text-align: center;
-    color: {text};
-    height: 16px;
-}}
-
-QProgressBar::chunk {{
-    background-color: {accent};
-    border-radius: 7px;
-}}
-
-/* Scrollbars */
-QScrollBar:vertical {{
-    background: {bg};
-    width: 10px;
-    margin: 0px;
-}}
-QScrollBar::handle:vertical {{
-    background: {card};
-    min-height: 20px;
-    border-radius: 5px;
-}}
-QScrollBar::handle:vertical:hover {{
-    background: {accent};
-}}
-"""
+        QWidget {{ color: {text}; background: {bg}; font: 13px "Segoe UI";
+                   selection-background-color: {accent}; selection-color: #071215; }}
+        QLabel, QCheckBox, QRadioButton {{ background: transparent; }}
+        QToolTip {{ color: {text}; background: {field}; border: 1px solid #394552; padding: 5px; }}
+        QPushButton, QToolButton, QComboBox, QLineEdit, QKeySequenceEdit {{
+            background: {field}; border: 1px solid rgba(170,200,224,26);
+            border-radius: 8px; padding: 7px 11px;
+        }}
+        QPushButton:hover, QToolButton:hover, QComboBox:hover {{ background: #293743; }}
+        QPushButton:pressed, QPushButton:checked, QToolButton:pressed {{
+            background: #18373c; color: {accent};
+        }}
+        QPushButton:disabled, QLineEdit:disabled {{ color: #8494a6; }}
+        QPushButton:focus, QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus,
+        QComboBox:focus, QKeySequenceEdit:focus {{ border: 1px solid {accent}; }}
+        QMenu, QComboBox QAbstractItemView {{ background: {card}; padding: 6px; border: 1px solid #384350; }}
+        QMenu::item {{ padding: 7px 12px; border-radius: 5px; }}
+        QMenu::item:selected {{ background: {field}; }}
+        QComboBox::drop-down {{ border: none; width: 22px; }}
+        QFrame[class="ai-card"] {{ background: {card}; border: 1px solid #2a3541; border-radius: 12px; }}
+        QLabel#category, QLabel#heading {{ color: {accent}; font-weight: 600; }}
+        QLabel#heading {{ font-size: 17px; }}
+        QLabel#secondary {{ color: #a6b6c7; font-size: 12px; }}
+        QPushButton#primary {{ background: {accent}; color: #071215; font-weight: 600; }}
+        QPushButton#primary:hover {{ background: {colors["highlight"]}; }}
+        QPushButton[class="launch-btn"] {{ color: {accent}; }}
+        QAbstractItemView, QTextEdit, QPlainTextEdit, QTextBrowser {{
+            background: {card}; alternate-background-color: {field}; border: 1px solid #293541;
+            border-radius: 9px; padding: 5px; gridline-color: #28343f;
+        }}
+        QTableCornerButton::section, QHeaderView::section {{
+            background: {field}; color: #c1cfdd; padding: 7px; border: none; font-weight: 600;
+        }}
+        QListWidget::item {{ padding: 7px; border-radius: 5px; }}
+        QSplitter::handle {{ background: {field}; width: 5px; }}
+        QSplitter::handle:hover {{ background: {accent}; }}
+        QScrollArea, QStackedWidget, QTabWidget::pane {{ border: none; }}
+        QScrollBar:vertical {{ background: transparent; width: 7px; margin: 0; }}
+        QScrollBar::handle:vertical {{ background: #40505f; border-radius: 3px; min-height: 27px; }}
+        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+        QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
+        QProgressBar {{ background: {field}; border: none; text-align: center; }}
+        QProgressBar::chunk {{ background: {accent}; }}
+        #sidebar, #railGap, #tools, #sidebar QScrollArea, #sidebar QScrollArea > QWidget, #strip, QTabBar {{
+            background: {card};
+        }}
+        #navigation {{ background: {field}; border-bottom: 1px solid rgba(161,187,210,22); }}
+        QLineEdit#address {{ background: {bg}; padding: 3px 9px; min-height: 28px; border-radius: 11px; }}
+        QPushButton#iconButton, QPushButton#closeTab, QPushButton#railButton,
+        #tools QPushButton, QTabBar QToolButton {{
+            background: transparent; border: 0; padding: 0; border-radius: 8px;
+        }}
+        QPushButton#iconButton::menu-indicator {{ image: none; width: 0; }}
+        QPushButton#railButton:!flat {{ text-align: left; padding-left: 10px; }}
+        #tools QPushButton {{ text-align: left; padding: 6px 10px; color: #c2ceda; }}
+        #tools QLabel#section {{ color: #91a3b9; padding: 12px 8px 4px; font: 600 11px "Segoe UI"; }}
+        QPushButton#iconButton:hover, QPushButton#railButton:hover, #tools QPushButton:hover,
+        QPushButton#closeTab:hover, QTabBar QToolButton:hover {{ background: rgba(173,207,240,28); }}
+        QPushButton#railButton:checked {{ background: #18373c; color: {accent}; }}
+        QPushButton#iconButton:focus, QPushButton#railButton:focus, #tools QPushButton:focus {{
+            border: 1px solid {accent};
+        }}
+        QTabBar::tab {{
+            background: transparent; color: #a4b2c4; border-top-left-radius: 10px;
+            border-top-right-radius: 10px; padding: 7px 10px; margin: 6px 2px 0 0;
+            min-width: 104px; max-width: 188px; min-height: 22px;
+        }}
+        QTabBar::tab:!selected:hover {{ background: rgba(173,207,240,14); }}
+        QTabBar::tab:selected {{ background: {field}; color: {text}; font-weight: 600; }}
+        QTabBar QToolButton {{ background: {card}; width: 24px; }}
+        """
 
 
 class ThemeDialog(QWidget):
@@ -218,73 +161,48 @@ class ThemeDialog(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("🎨 Custom Theme & Wallpaper Customizer")
+        self.setWindowTitle("Twin Browser · Appearance")
         self.resize(520, 560)
 
         self.current_config = ThemeManager.load_config()
 
         # UI Components
-        self.preset_label = QLabel("🎨 Select Theme Preset:")
+        self.preset_label = QLabel("Theme")
+        self.preset_label.setObjectName("heading")
         self.preset_combo = QComboBox()
         self.preset_combo.addItems(list(PRESETS.keys()))
+        current = next((name for name, preset in PRESETS.items()
+                        if preset == self.current_config), "")
+        self.preset_combo.setPlaceholderText("Custom")
+        self.preset_combo.setCurrentIndex(self.preset_combo.findText(current))
         self.preset_combo.currentTextChanged.connect(self.apply_preset)
 
         # Custom Colors Section
-        self.color_sec_label = QLabel("🛠️ Custom Color Controls:")
+        self.color_sec_label = QLabel("Colors")
+        self.color_sec_label.setObjectName("heading")
         
-        self.bg_btn = QPushButton("Change Background Color")
+        self.bg_btn = QPushButton("Background")
         self.bg_btn.clicked.connect(lambda: self.pick_color("bg"))
 
-        self.card_btn = QPushButton("Change Card / Control Color")
+        self.card_btn = QPushButton("Sidebar and cards")
         self.card_btn.clicked.connect(lambda: self.pick_color("card"))
 
-        self.accent_btn = QPushButton("Change Accent Highlight Color")
+        self.accent_btn = QPushButton("Accent")
         self.accent_btn.clicked.connect(lambda: self.pick_color("accent"))
 
         # Wallpaper Section
-        self.wp_sec_label = QLabel("🖼️ Startpage Wallpaper Customization:")
+        self.wp_sec_label = QLabel("New tab background")
+        self.wp_sec_label.setObjectName("heading")
         self.wp_path_label = QLabel(f"Current: {os.path.basename(self.current_config.get('wallpaper', 'Default'))}")
-        self.wp_path_label.setStyleSheet("color: #b8a2d1; font-size: 11px;")
+        self.wp_path_label.setObjectName("secondary")
 
-        self.browse_wp_btn = QPushButton("📁 Browse Local Drive Wallpaper")
+        self.browse_wp_btn = action_button("Choose image", "folder")
         self.browse_wp_btn.clicked.connect(self.browse_wallpaper)
 
         # Save Button
-        self.save_btn = QPushButton("💾 Save & Apply Theme")
-        self.save_btn.setStyleSheet("background-color: #a855f7; color: #ffffff; font-size: 14px; font-weight: bold; padding: 10px;")
+        self.save_btn = QPushButton("Apply theme")
+        self.save_btn.setObjectName("primary")
         self.save_btn.clicked.connect(self.save_and_apply)
-
-        # Apply Styling to Dialog
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #140b24;
-                color: #f3e8ff;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QLabel {
-                font-weight: 600;
-                font-size: 13px;
-                color: #c084fc;
-            }
-            QPushButton {
-                background-color: #251442;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 10px;
-                padding: 9px 14px;
-                color: #f3e8ff;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #381c63;
-                border: 1px solid #c084fc;
-            }
-            QComboBox {
-                background-color: #251442;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 10px;
-                padding: 8px 12px;
-            }
-        """)
 
         # Layout
         layout = QVBoxLayout()

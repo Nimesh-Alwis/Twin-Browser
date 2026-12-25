@@ -73,42 +73,10 @@ class TechDetectorWidget(QWidget):
         self.setWindowTitle("TwinBrowser: Technology Stack & WAF Detector")
         self.resize(650, 480)
 
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #140b24;
-                color: #f3e8ff;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QLineEdit, QTextEdit {
-                background-color: #201138;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 8px;
-                padding: 6px 12px;
-                color: #f3e8ff;
-            }
-            QPushButton {
-                background-color: #23143c;
-                border: 1px solid rgba(192, 132, 252, 0.35);
-                border-radius: 8px;
-                padding: 8px 16px;
-                color: #e9d5ff;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #3b1d66;
-                border: 1px solid #c084fc;
-                color: #ffffff;
-            }
-            QLabel {
-                color: #c084fc;
-                font-weight: 600;
-            }
-        """)
-
         self.url_input = QLineEdit()
         self.url_input.setPlaceholderText("Enter Target URL to Scan Tech Stack & WAF...")
 
-        self.scan_btn = QPushButton("🔍 Scan Tech Stack")
+        self.scan_btn = QPushButton("Scan Tech Stack")
         self.scan_btn.clicked.connect(self.start_scan)
 
         top_layout = QHBoxLayout()

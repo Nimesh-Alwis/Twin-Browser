@@ -37,42 +37,10 @@ class ProxyConfigDialog(QDialog):
         self.setWindowTitle("TwinBrowser: Proxy Settings (Burp / ZAP)")
         self.resize(380, 220)
 
-        self.setStyleSheet("""
-            QDialog {
-                background-color: #140b24;
-                color: #f3e8ff;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QLineEdit {
-                background-color: #201138;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 8px;
-                padding: 6px 12px;
-                color: #ffffff;
-            }
-            QPushButton {
-                background-color: #23143c;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 8px;
-                padding: 6px 14px;
-                color: #e9d5ff;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #3b1d66;
-                border: 1px solid #c084fc;
-                color: #ffffff;
-            }
-            QLabel {
-                color: #c084fc;
-                font-weight: 600;
-            }
-        """)
-
         self.host_input = QLineEdit(self.proxy_manager.host)
         self.port_input = QLineEdit(str(self.proxy_manager.port))
 
-        self.save_btn = QPushButton("💾 Save Configuration")
+        self.save_btn = QPushButton("Save Configuration")
         self.save_btn.clicked.connect(self.save_config)
 
         layout = QVBoxLayout()

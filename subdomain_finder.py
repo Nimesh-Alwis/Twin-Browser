@@ -55,82 +55,26 @@ class SubdomainDialog(QWidget):
         self.resize(550, 520)
 
         # Vivaldi Purple Styling
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #140b24;
-                color: #f3e8ff;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QLineEdit {
-                background-color: #261642;
-                border: 1px solid rgba(192, 132, 252, 0.35);
-                border-radius: 12px;
-                padding: 6px 12px;
-                color: #f5e6ff;
-            }
-            QLineEdit:focus {
-                border: 1.5px solid #c084fc;
-            }
-            QListWidget {
-                background-color: #201138;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 10px;
-                padding: 6px;
-                color: #f3e8ff;
-                font-family: 'Consolas', monospace;
-                font-size: 13px;
-            }
-            QListWidget::item {
-                padding: 5px 8px;
-                border-radius: 6px;
-            }
-            QListWidget::item:hover {
-                background-color: #351a5c;
-            }
-            QListWidget::item:selected {
-                background-color: #a855f7;
-                color: #140b24;
-                font-weight: bold;
-            }
-            QPushButton {
-                background-color: #2b1747;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 8px;
-                padding: 7px 14px;
-                color: #e9d5ff;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #3d1c69;
-                border: 1px solid #c084fc;
-                color: #ffffff;
-            }
-            QLabel {
-                color: #c084fc;
-                font-weight: 600;
-            }
-        """)
-
         # UI Components
-        self.header_label = QLabel(f"🕵️ Subdomains for: {target_domain}")
-        self.header_label.setStyleSheet("font-size: 15px; font-weight: bold;")
+        self.header_label = QLabel(f"Subdomains for: {target_domain}")
+        self.header_label.setObjectName("heading")
 
         self.filter_input = QLineEdit()
-        self.filter_input.setPlaceholderText("🔍 Filter subdomains...")
+        self.filter_input.setPlaceholderText("Filter subdomains...")
         self.filter_input.textChanged.connect(self.filter_list)
 
         self.list_widget = QListWidget()
 
         self.status_label = QLabel("Status: Querying crt.sh logs...")
-        self.status_label.setStyleSheet("color: #b8a2d1; font-size: 12px;")
+        self.status_label.setObjectName("secondary")
 
-        self.copy_btn = QPushButton("📋 Copy All")
+        self.copy_btn = QPushButton("Copy All")
         self.copy_btn.clicked.connect(self.copy_all)
 
-        self.export_btn = QPushButton("💾 Export to TXT")
+        self.export_btn = QPushButton("Export to TXT")
         self.export_btn.clicked.connect(self.export_txt)
 
-        self.refresh_btn = QPushButton("↻ Refresh")
+        self.refresh_btn = QPushButton("Refresh")
         self.refresh_btn.clicked.connect(self.start_scan)
 
         # Layout

@@ -1,3 +1,4 @@
+from orbit_icons import action_button
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, 
                              QPushButton, QLabel, QScrollArea, QGridLayout, QFrame)
 from PyQt6.QtCore import Qt
@@ -34,61 +35,9 @@ class AIHubWidget(QWidget):
         self.setWindowTitle("TwinBrowser: ALL AI Hub")
         self.resize(850, 580)
 
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #140b24;
-                color: #f3e8ff;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QLineEdit {
-                background-color: #201138;
-                border: 1px solid rgba(192, 132, 252, 0.35);
-                border-radius: 14px;
-                padding: 8px 16px;
-                color: #f3e8ff;
-                font-size: 13px;
-            }
-            QPushButton.filter-btn {
-                background-color: #23143c;
-                border: 1px solid rgba(192, 132, 252, 0.25);
-                border-radius: 10px;
-                padding: 6px 14px;
-                color: #d8b4fe;
-                font-weight: 600;
-            }
-            QPushButton.filter-btn:hover, QPushButton.filter-btn:checked {
-                background-color: #a855f7;
-                color: #140b24;
-            }
-            QFrame.ai-card {
-                background-color: #1e1038;
-                border: 1px solid rgba(192, 132, 252, 0.2);
-                border-radius: 12px;
-                padding: 10px;
-            }
-            QFrame.ai-card:hover {
-                border: 1px solid #c084fc;
-                background-color: #29154a;
-            }
-            QPushButton.launch-btn {
-                background-color: #a855f7;
-                border: none;
-                border-radius: 8px;
-                padding: 6px 12px;
-                color: #140b24;
-                font-weight: bold;
-            }
-            QPushButton.launch-btn:hover {
-                background-color: #c084fc;
-            }
-            QLabel {
-                color: #f3e8ff;
-            }
-        """)
-
         # Search bar
         self.search_input = QLineEdit()
-        self.search_input.setPlaceholderText("🔍 Search 22+ Inbuilt AI Tools (e.g. ChatGPT, Claude, DeepSeek)...")
+        self.search_input.setPlaceholderText("Search AI tools")
         self.search_input.textChanged.connect(self.filter_tools)
 
         # Categories
@@ -117,14 +66,13 @@ class AIHubWidget(QWidget):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(self.cards_widget)
-        scroll.setStyleSheet("QScrollArea { border: none; }")
 
         layout = QVBoxLayout()
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(12)
 
-        header_label = QLabel("🤖 ALL AI Hub - Built-in Top 20+ AI Platforms")
-        header_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #c084fc;")
+        header_label = QLabel("AI Hub")
+        header_label.setObjectName("heading")
 
         layout.addWidget(header_label)
         layout.addWidget(self.search_input)
@@ -171,17 +119,17 @@ class AIHubWidget(QWidget):
             c_layout.setContentsMargins(10, 10, 10, 10)
             c_layout.setSpacing(6)
 
-            title_lbl = QLabel(f"{tool['icon']} {tool['name']}")
+            title_lbl = QLabel(tool["name"])
             title_lbl.setStyleSheet("font-weight: bold; font-size: 14px; color: #ffffff;")
 
             cat_lbl = QLabel(tool['category'])
-            cat_lbl.setStyleSheet("font-size: 11px; color: #a855f7; font-weight: 600;")
+            cat_lbl.setObjectName("category")
 
             desc_lbl = QLabel(tool['desc'])
             desc_lbl.setWordWrap(True)
-            desc_lbl.setStyleSheet("font-size: 12px; color: #b8a2d1;")
+            desc_lbl.setObjectName("secondary")
 
-            launch_btn = QPushButton("Launch 🚀")
+            launch_btn = action_button("Launch", "launch")
             launch_btn.setProperty("class", "launch-btn")
             launch_btn.clicked.connect(lambda checked, url=tool['url']: self.launch_ai(url))
 

@@ -11,48 +11,6 @@ class EncoderDecoderWidget(QWidget):
         self.setWindowTitle("TwinBrowser: Cyber Encoding & Hashing Utility")
         self.resize(720, 520)
 
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #140b24;
-                color: #f3e8ff;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QTextEdit, QComboBox {
-                background-color: #201138;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 10px;
-                padding: 8px;
-                color: #f3e8ff;
-                font-size: 13px;
-            }
-            QPushButton.action-btn {
-                background-color: #23143c;
-                border: 1px solid rgba(192, 132, 252, 0.35);
-                border-radius: 8px;
-                padding: 8px 18px;
-                color: #e9d5ff;
-                font-weight: bold;
-                font-size: 13px;
-            }
-            QPushButton.action-btn:hover {
-                background-color: #3b1d66;
-                border: 1px solid #c084fc;
-                color: #ffffff;
-            }
-            QPushButton.encode-btn {
-                background-color: #6b21a8;
-                color: #ffffff;
-            }
-            QPushButton.decode-btn {
-                background-color: #0369a1;
-                color: #ffffff;
-            }
-            QLabel {
-                color: #c084fc;
-                font-weight: 600;
-            }
-        """)
-
         self.format_combo = QComboBox()
         self.format_combo.addItems([
             "Base64",
@@ -73,11 +31,11 @@ class EncoderDecoderWidget(QWidget):
         self.output_edit.setPlaceholderText("Result will appear here automatically...")
         self.output_edit.setReadOnly(True)
 
-        self.encode_btn = QPushButton("🔒 ENCODE")
+        self.encode_btn = QPushButton("ENCODE")
         self.encode_btn.setProperty("class", "action-btn encode-btn")
-        self.decode_btn = QPushButton("🔓 DECODE")
+        self.decode_btn = QPushButton("DECODE")
         self.decode_btn.setProperty("class", "action-btn decode-btn")
-        self.swap_btn = QPushButton("⇄ Swap Input / Output")
+        self.swap_btn = QPushButton("Swap Input / Output")
         self.swap_btn.setProperty("class", "action-btn")
 
         self.encode_btn.clicked.connect(self.do_encode)

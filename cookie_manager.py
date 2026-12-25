@@ -11,49 +11,15 @@ class CookieManagerWidget(QWidget):
         self.setWindowTitle("TwinBrowser: Cookie & Session Manager")
         self.resize(700, 480)
 
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #140b24;
-                color: #f3e8ff;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QTableWidget {
-                background-color: #201138;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 10px;
-                gridline-color: rgba(192, 132, 252, 0.15);
-            }
-            QTableWidget::item {
-                padding: 6px;
-            }
-            QPushButton {
-                background-color: #23143c;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 8px;
-                padding: 6px 14px;
-                color: #e9d5ff;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #3b1d66;
-                border: 1px solid #c084fc;
-                color: #ffffff;
-            }
-            QLabel {
-                color: #c084fc;
-                font-weight: 600;
-            }
-        """)
-
         self.table = QTableWidget()
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["Name", "Value", "Domain", "Path"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
 
-        self.refresh_btn = QPushButton("↻ Refresh Cookies")
-        self.add_btn = QPushButton("➕ Add Cookie")
-        self.delete_btn = QPushButton("🗑 Delete Selected")
-        self.clear_all_btn = QPushButton("⚠️ Clear All Cookies")
+        self.refresh_btn = QPushButton("Refresh Cookies")
+        self.add_btn = QPushButton("Add Cookie")
+        self.delete_btn = QPushButton("Delete Selected")
+        self.clear_all_btn = QPushButton("Clear All Cookies")
 
         self.refresh_btn.clicked.connect(self.load_cookies)
         self.add_btn.clicked.connect(self.open_add_dialog)
@@ -70,7 +36,7 @@ class CookieManagerWidget(QWidget):
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(10)
 
-        layout.addWidget(QLabel("🍪 Active Site Cookies & Session Data:"))
+        layout.addWidget(QLabel("Active Site Cookies & Session Data:"))
         layout.addWidget(self.table)
         layout.addLayout(btn_layout)
 

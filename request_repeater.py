@@ -55,44 +55,6 @@ class RequestRepeaterWidget(QWidget):
         self.setWindowTitle("TwinBrowser: HTTP Request Repeater")
         self.resize(800, 560)
 
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #140b24;
-                color: #f3e8ff;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QLineEdit, QComboBox, QTextEdit {
-                background-color: #201138;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 8px;
-                padding: 6px 10px;
-                color: #f3e8ff;
-            }
-            QPushButton {
-                background-color: #23143c;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 8px;
-                padding: 8px 16px;
-                color: #e9d5ff;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #3b1d66;
-                border: 1px solid #c084fc;
-                color: #ffffff;
-            }
-            QPushButton.send-btn {
-                background-color: #7e22ce;
-                color: #ffffff;
-                font-weight: bold;
-                border: 1.5px solid #c084fc;
-            }
-            QLabel {
-                color: #c084fc;
-                font-weight: 600;
-            }
-        """)
-
         # Method & URL bar
         self.method_combo = QComboBox()
         self.method_combo.addItems(["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])
@@ -100,7 +62,7 @@ class RequestRepeaterWidget(QWidget):
         self.url_input = QLineEdit()
         self.url_input.setPlaceholderText("Enter Target Request URL (e.g. https://httpbin.org/post)...")
 
-        self.send_btn = QPushButton("🚀 Send Request")
+        self.send_btn = QPushButton("Send Request")
         self.send_btn.setProperty("class", "send-btn")
         self.send_btn.clicked.connect(self.send_request)
 

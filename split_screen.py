@@ -1,3 +1,4 @@
+from orbit_icons import action_button
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, 
                              QPushButton, QSplitter, QLabel)
 from PyQt6.QtCore import Qt, QUrl
@@ -20,7 +21,7 @@ class SplitScreenWidget(QWidget):
         self.right_input.setPlaceholderText("Right Window URL (e.g. github.com)...")
         self.right_input.returnPressed.connect(self.load_right)
 
-        self.swap_btn = QPushButton("⇄ Swap Windows")
+        self.swap_btn = action_button("Swap Windows", "swap")
         self.swap_btn.setToolTip("Swap Left and Right Webpages")
         self.swap_btn.clicked.connect(self.swap_engines)
 
@@ -34,8 +35,12 @@ class SplitScreenWidget(QWidget):
         self.left_engine = TwinEngine(main_window=self.main_window)
         self.right_engine = TwinEngine(main_window=self.main_window)
 
-        self.left_engine.urlChanged.connect(lambda qurl: self.left_input.setText(qurl.toString()))
-        self.right_engine.urlChanged.connect(lambda qurl: self.right_input.setText(qurl.toString()))
+        for engine, field in ((self.left_engine, self.left_input),
+                              (self.right_engine, self.right_input)):
+            home = QUrl.fromLocalFile(engine.home_file_path)
+            engine.urlChanged.connect(
+                lambda url, edit=field, start=home: edit.setText(
+                    "twin://startpage" if url == start else url.toString()))
 
         # Splitter to hold both views
         self.splitter = QSplitter(Qt.Orientation.Horizontal)

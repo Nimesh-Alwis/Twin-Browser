@@ -1,3 +1,4 @@
+from orbit_icons import action_button
 import os
 import json
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QListWidget, QListWidgetItem, 
@@ -14,42 +15,11 @@ class DownloadManagerWidget(QWidget):
         self.setWindowTitle("TwinBrowser: Download Manager")
         self.resize(650, 420)
 
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #140b24;
-                color: #f3e8ff;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QListWidget {
-                background-color: #201138;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 10px;
-                padding: 8px;
-            }
-            QPushButton {
-                background-color: #23143c;
-                border: 1px solid rgba(192, 132, 252, 0.3);
-                border-radius: 8px;
-                padding: 6px 14px;
-                color: #e9d5ff;
-                font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #3b1d66;
-                border: 1px solid #c084fc;
-                color: #ffffff;
-            }
-            QLabel {
-                color: #c084fc;
-                font-weight: 600;
-            }
-        """)
-
         self.downloads_list = QListWidget()
         
-        self.open_folder_btn = QPushButton("📁 Open Downloads Folder")
-        self.open_file_btn = QPushButton("▶ Open Selected File")
-        self.clear_btn = QPushButton("🗑 Clear History")
+        self.open_folder_btn = action_button("Open Downloads Folder", "folder")
+        self.open_file_btn = action_button("Open Selected File", "launch")
+        self.clear_btn = action_button("Clear History", "trash")
 
         self.open_folder_btn.clicked.connect(self.open_downloads_folder)
         self.open_file_btn.clicked.connect(self.open_selected_file)
@@ -61,7 +31,7 @@ class DownloadManagerWidget(QWidget):
         btn_layout.addWidget(self.clear_btn)
 
         layout = QVBoxLayout()
-        layout.addWidget(QLabel("📦 Downloads History & Tasks:"))
+        layout.addWidget(QLabel("Downloads History & Tasks:"))
         layout.addWidget(self.downloads_list)
         layout.addLayout(btn_layout)
 

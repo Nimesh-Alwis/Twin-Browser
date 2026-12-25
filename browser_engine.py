@@ -1,4 +1,6 @@
+import json
 import os
+from PyQt6.QtGui import QColor
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile
 from PyQt6.QtCore import QUrl, pyqtSignal
@@ -59,9 +61,25 @@ class TwinEngine(QWebEngineView):
         self.setUrl(QUrl(url_text))
 
     def on_url_changed(self, url):
+        home = url == QUrl.fromLocalFile(self.home_file_path)
+        color = self.main_window.theme_config["bg"] if home and self.main_window else "white"
+        self.page().setBackgroundColor(QColor(color))
         self.traffic_signal.emit("GET", "Pending...", url.toString())
 
     def on_load_finished(self, success):
+        if success:
+            self.apply_home_theme()
         status = "200 OK" if success else "Failed/Blocked"
         current_url = self.url().toString()
         self.traffic_signal.emit("GET", status, current_url)
+
+    def apply_home_theme(self):
+        if not self.main_window or self.url() != QUrl.fromLocalFile(self.home_file_path):
+            return
+        theme = self.main_window.theme_config.copy()
+        wallpaper = theme.get("wallpaper", "orbit")
+        if os.path.isabs(wallpaper):
+            theme["wallpaper"] = QUrl.fromLocalFile(wallpaper).toString()
+        elif wallpaper == "purple_sunset_wallpaper.png":
+            theme["wallpaper"] = "sunset"
+        self.page().runJavaScript(f"window.applyTheme?.({json.dumps(theme)})")
