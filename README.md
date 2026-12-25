@@ -5,9 +5,14 @@ Twin-Browser is a Windows desktop browser built with Python, PyQt6, and Qt WebEn
 | Version | What you can use | How to start |
 | --- | --- | --- |
 | **Orbit 4.0.0** | Split screen, bookmarks, downloads, and a compact sidebar | Run the Windows x64 installer or start `main.py` on the development branch |
-| **NEXUS 5.0 preview** | Four separate workspaces with a new Qt Quick interface | Start `nexus_preview.py` on the development branch |
+| **NEXUS 5.0.0 Preview 1** | Four separate workspaces with a new Qt Quick interface | Run the NEXUS installer or start `nexus_preview.py` on the development branch |
 
-The Windows setup file is **`TwinBrowser_Orbit_v4.0.0_Setup_x64.exe`**. It installs Orbit and includes Python. The installer is not included in a Git clone. NEXUS 5.0 does not have an installer yet.
+## Windows x64 setup files
+
+- **NEXUS** — `TwinBrowser_NEXUS_v5.0.0_Preview1_Setup_x64.exe`
+- **Orbit** — `TwinBrowser_Orbit_v4.0.0_Setup_x64.exe`
+
+Both installers include Python. NEXUS installs for the current Windows user in its own folder, so you can keep Orbit installed. A Git clone contains the source code without the setup files.
 
 ## NEXUS preview
 
@@ -52,3 +57,14 @@ If you already have the development branch and the packages installed, open Powe
 ```
 
 In Orbit, press `Ctrl+Alt+S` for split screen, `Ctrl+Shift+A` for the AI Hub, or `Ctrl+K` to change shortcuts. Orbit saves personal data in the app folder. Check `git status` before you commit changes so you do not share bookmarks, history, or downloads.
+
+## Build the NEXUS installer
+
+Use 64-bit Python on Windows. Install Inno Setup 6 and complete the source setup above. Then run these commands from the project folder.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pyinstaller
+.\.venv\Scripts\python.exe windows\nexus\build.py
+```
+
+The build saves the setup file in `installer_dist`. The unpacked app is in `dist\nexus-preview\TwinNexus`. Keep its `_internal` folder next to `TwinNexus.exe`.
